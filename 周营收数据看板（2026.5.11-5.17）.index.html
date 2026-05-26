@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>周营收数据看板 | 2026年5月11日-5月17日</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'PingFang SC', 'Microsoft YaHei', Arial, sans-serif;
+    background: #f0f2f5;
+    color: #2c3e50;
+    min-height: 100vh;
+  }
+  .dashboard-header {
+    background: linear-gradient(135deg, #1a237e 0%, #283593 50%, #3949ab 100%);
+    color: white;
+    padding: 28px 40px;
+    text-align: center;
+    box-shadow: 0 4px 12px rgba(26,35,126,0.3);
+  }
+  .dashboard-header h1 {
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    margin-bottom: 6px;
+  }
+  .dashboard-header p {
+    font-size: 14px;
+    opacity: 0.85;
+    letter-spacing: 1px;
+  }
+
+  .section {
+    margin: 28px 36px;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 2px 16px rgba(0,0,0,0.08);
+  }
+
+  /* 各部分色块 */
+  .section-1 { background: #fff; }
+  .section-2 { background: #fff; }
+  .section-3 { background: #fff; }
+  .section-4 { background: #fff; }
+
+  .section-header {
+    padding: 18px 28px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .section-header-1 { background: linear-gradient(90deg, #1565c0 0%, #1e88e5 100%); }
+  .section-header-2 { background: linear-gradient(90deg, #2e7d32 0%, #43a047 100%); }
+  .section-header-3 { background: linear-gradient(90deg, #6a1b9a 0%, #8e24aa 100%); }
+  .section-header-4 { background: linear-gradient(90deg, #e65100 0%, #f57c00 100%); }
+
+  .section-header h2 {
+    color: white;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 1px;
+  }
+  .section-header .badge {
+    background: rgba(255,255,255,0.25);
+    color: white;
+    padding: 3px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    letter-spacing: 0.5px;
+  }
+  .section-body { padding: 28px; }
+
+  /* KPI卡片 */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+  .kpi-card {
+    background: #f8faff;
+    border-radius: 12px;
+    padding: 20px 16px;
+    text-align: center;
+    border: 1px solid #e3eaff;
+    transition: transform 0.2s;
+  }
+  .kpi-card:hover { transform: translateY(-2px); }
+  .kpi-label {
+    font-size: 12px;
+    color: #7b8db0;
+    margin-bottom: 10px;
+    letter-spacing: 0.5px;
+    line-height: 1.4;
+  }
+  .kpi-value {
+    font-size: 26px;
+    font-weight: 800;
+    color: #1a237e;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+  }
+  .kpi-change {
+    font-size: 13px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 20px;
+    display: inline-block;
+  }
+  .up { background: #ffeaea; color: #c62828; }
+  .down { background: #e8f5e9; color: #2e7d32; }
+  .flat { background: #f3f4f6; color: #607d8b; }
+
+  /* 结论总结框 */
+  .conclusion-box {
+    background: linear-gradient(135deg, #e8eaf6 0%, #f3f4fd 100%);
+    border-left: 5px solid #3949ab;
+    border-radius: 8px;
+    padding: 18px 22px;
+    margin-top: 24px;
+    font-size: 14px;
+    line-height: 1.85;
+    color: #283593;
+  }
+  .conclusion-box-4 {
+    background: linear-gradient(135deg, #fff3e0 0%, #fffaf4 100%);
+    border-left: 5px solid #f57c00;
+    color: #4e2a00;
+  }
+  .conclusion-title {
+    font-weight: 700;
+    font-size: 15px;
+    margin-bottom: 8px;
+  }
+
+  /* 分产品表 */
+  .product-table-wrap { overflow-x: auto; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  th {
+    background: #2e7d32;
+    color: white;
+    padding: 11px 14px;
+    text-align: center;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+  }
+  td {
+    padding: 10px 14px;
+    text-align: center;
+    border-bottom: 1px solid #e8f5e9;
+  }
+  tr:nth-child(even) td { background: #f1f8f1; }
+  tr:hover td { background: #e8f5e9; }
+  .product-name { font-weight: 700; color: #1b5e20; text-align: left; }
+
+  /* 趋势标识 */
+  .trend-up {
+    background: #fde8e8;
+    color: #b71c1c;
+    padding: 3px 9px;
+    border-radius: 6px;
+    font-weight: 700;
+    font-size: 12px;
+  }
+  .trend-down {
+    background: #e6f4ea;
+    color: #1b5e20;
+    padding: 3px 9px;
+    border-radius: 6px;
+    font-weight: 700;
+    font-size: 12px;
+  }
+  .trend-flat {
+    background: #f0f0f0;
+    color: #607d8b;
+    padding: 3px 9px;
+    border-radius: 6px;
+    font-weight: 700;
+    font-size: 12px;
+  }
+  .cell-up { color: #c62828; font-weight: 700; }
+  .cell-down { color: #2e7d32; font-weight: 700; }
+  .cell-na { color: #aaa; }
+
+  /* 图表区 */
+  .chart-row {
+    display: grid;
+    gap: 20px;
+    margin-top: 20px;
+  }
+  .chart-row-2 { grid-template-columns: 1fr 1fr; }
+  .chart-row-3 { grid-template-columns: 1fr 1fr 1fr; }
+  .chart-row-4 { grid-template-columns: 1fr 1fr; }
+  .chart-box {
+    background: #f8faff;
+    border-radius: 12px;
+    padding: 18px;
+    border: 1px solid #e3eaff;
+  }
+  .chart-box-green {
+    background: #f1f8f1;
+    border: 1px solid #c8e6c9;
+  }
+  .chart-box-purple {
+    background: #f8f0ff;
+    border: 1px solid #e1bee7;
+  }
+  .chart-box-orange {
+    background: #fff8f0;
+    border: 1px solid #ffe0b2;
+  }
+  .chart-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #37474f;
+    margin-bottom: 12px;
+    padding-left: 10px;
+    border-left: 3px solid #5c6bc0;
+  }
+  .chart-title-green { border-left-color: #43a047; }
+  .chart-title-purple { border-left-color: #8e24aa; }
+  .chart-title-orange { border-left-color: #f57c00; }
+  .chart-container { width: 100%; height: 260px; }
+  .chart-full { height: 300px; }
+
+  /* 年度KPI */
+  .annual-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .annual-kpi-card {
+    background: #fff8f0;
+    border-radius: 12px;
+    padding: 20px 16px;
+    text-align: center;
+    border: 1px solid #ffe0b2;
+  }
+  .annual-kpi-value {
+    font-size: 28px;
+    font-weight: 800;
+    color: #e65100;
+    margin-bottom: 6px;
+  }
+  .annual-kpi-label {
+    font-size: 12px;
+    color: #8d6e63;
+    letter-spacing: 0.5px;
+  }
+  .usage-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-top: 20px;
+  }
+  .usage-card {
+    background: #f8faff;
+    border-radius: 10px;
+    padding: 16px;
+    text-align: center;
+    border: 1px solid #e8eaf6;
+  }
+  .usage-value {
+    font-size: 22px;
+    font-weight: 800;
+    color: #3949ab;
+    margin-bottom: 4px;
+  }
+  .usage-label {
+    font-size: 12px;
+    color: #7b8db0;
+  }
+
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, #e0e0e0, transparent);
+    margin: 20px 0;
+  }
+
+  .section-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+  }
+
+  .footer {
+    text-align: center;
+    padding: 24px;
+    color: #aaa;
+    font-size: 12px;
+  }
+</style>
+</head>
+<body>
+
+<div class="dashboard-header">
+  <h1>📊 中职业务 · 周营收数据看板</h1>
+  <p>统计周期：2026年5月11日 — 5月17日 &nbsp;|&nbsp; 数据更新：2026-05-21</p>
+</div>
+
+<div class="conclusion-box" style="margin:28px 36px 0 36px;">
+  <div class="conclusion-title">📝 总结</div>
+  1.本周整体营收有所回升，B端、C端业务均实现环比正增长。<br><br>
+  2.2026年年度（截至5月17日），B端T1、T2层级的<span style="color:#c62828;font-weight:bold;">未有新签客户</span>的省份：<br>
+  &nbsp;&nbsp;&nbsp;&nbsp;公共课：内蒙古、重庆<br>
+  &nbsp;&nbsp;&nbsp;&nbsp;专业课：内蒙古<br><br>
+  3.C端业务<br>
+  &nbsp;&nbsp;&nbsp;&nbsp;本周：延续上周增长势头；但需注意：公共课各学科和专业课消费<span style="color:#c62828;font-weight:bold;">同比</span>增幅均下降。<br>
+  &nbsp;&nbsp;&nbsp;&nbsp;2026年度：除数学、信息技术、美术、体育与健康、拓展消费<span style="color:#c62828;font-weight:bold;">同比</span>增幅上升，其他均下降。
+</div>
+
+<!-- ====== 第一部分：本周数据 ====== -->
+<div class="section section-1">
+  <div class="section-header section-header-1">
+    <div class="section-icon">📊</div>
+    <h2>第一部分：本周数据</h2>
+    <span class="badge">2026年5月11日-5月17日</span>
+  </div>
+  <div class="section-body">
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">B端签约客户总数</div>
+        <div class="kpi-value">12所</div>
+        <div class="kpi-change up">↑ 9.09%</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">B端全产品新签约客户数</div>
+        <div class="kpi-value">4所</div>
+        <div class="kpi-change down">↓ 20.00%</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">B端全产品新增总营收</div>
+        <div class="kpi-value">22万</div>
+        <div class="kpi-change up">↑ 20.28%</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">C端总营收</div>
+        <div class="kpi-value">2.66万</div>
+        <div class="kpi-change up">↑ 35.71%</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">B端+C端总营收</div>
+        <div class="kpi-value" style="font-size:22px;color:#c62828;">24.66万</div>
+        <div class="kpi-change up">↑ 21.78%</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ====== 第二部分：本周分产品表 ====== -->
+<div class="section section-2">
+  <div class="section-header section-header-2">
+    <div class="section-icon">📦</div>
+    <h2>第二部分：本周分产品表</h2>
+    <span class="badge">三大产品线详细拆解</span>
+  </div>
+  <div class="section-body">
+
+    <div style="margin-bottom:12px; display:flex; gap:14px; align-items:center; flex-wrap:wrap;">
+      <span style="font-size:13px; color:#555; font-weight:600;">图例：</span>
+      <span class="trend-up">▲ 环比上升</span>
+      <span class="trend-down">▼ 环比下降</span>
+      <span class="trend-flat">— 持平/无数据</span>
+    </div>
+
+    <div class="product-table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th rowspan="2" style="min-width:90px; vertical-align:middle;">产品类别</th>
+            <th colspan="2" style="background:#0277bd; border-bottom:2px solid #81d4fa;">试用校情况</th>
+            <th colspan="4" style="background:#0288d1; border-bottom:2px solid #81d4fa;">使用校情况</th>
+            <th colspan="2" style="background:#388e3c; border-bottom:2px solid #a5d6a7;">B端签约营收</th>
+            <th colspan="2" style="background:#43a047; border-bottom:2px solid #a5d6a7;">C端营收</th>
+          </tr>
+          <tr>
+            <th style="background:#0277bd; font-weight:500; font-size:12px;">试用客户数</th>
+            <th style="background:#0277bd; font-weight:500; font-size:12px;">环比</th>
+            <th style="background:#0288d1; font-weight:500; font-size:12px;">签约客户数</th>
+            <th style="background:#0288d1; font-weight:500; font-size:12px;">环比</th>
+            <th style="background:#0288d1; font-weight:500; font-size:12px;">付费客户数</th>
+            <th style="background:#0288d1; font-weight:500; font-size:12px;">新签约客户数</th>
+            <th style="background:#388e3c; font-weight:500; font-size:12px;">营收</th>
+            <th style="background:#388e3c; font-weight:500; font-size:12px;">环比</th>
+            <th style="background:#43a047; font-weight:500; font-size:12px;">新增营收</th>
+            <th style="background:#43a047; font-weight:500; font-size:12px;">环比</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- 公共课资源 -->
+          <tr>
+            <td class="product-name">📗 公共课资源</td>
+            <td>289所</td>
+            <td><span class="trend-down">▼ -5.56%</span></td>
+            <td>10所</td>
+            <td><span class="trend-flat">— 持平</span></td>
+            <td>6所</td>
+            <td>4所</td>
+            <td><strong>5.2万元</strong></td>
+            <td><span class="trend-up">▲ +2.16%</span></td>
+            <td>2.16万元</td>
+            <td><span class="trend-up">▲ +34.16%</span></td>
+          </tr>
+          <!-- 中职专业课 -->
+          <tr>
+            <td class="product-name">📘 中职专业课</td>
+            <td>315所</td>
+            <td><span class="trend-down">▼ -14.17%</span></td>
+            <td>4所</td>
+            <td><span class="trend-up">▲ +33.33%</span></td>
+            <td>4所</td>
+            <td>1所</td>
+            <td><strong>14.74万元</strong></td>
+            <td><span class="trend-up">▲ +32.79%</span></td>
+            <td>0.5万元</td>
+            <td><span class="trend-up">▲ +42.86%</span></td>
+          </tr>
+          <!-- 公共课组卷 -->
+          <tr>
+            <td class="product-name">📙 公共课组卷</td>
+            <td>307所</td>
+            <td><span class="trend-down">▼ -8.36%</span></td>
+            <td>8所</td>
+            <td><span class="trend-up">▲ +14.29%</span></td>
+            <td>4所</td>
+            <td>3所</td>
+            <td><strong>2.06万元</strong></td>
+            <td><span class="trend-down">▼ -1.90%</span></td>
+            <td class="cell-na">—</td>
+            <td class="cell-na">—</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="chart-row chart-row-1">
+      <div class="chart-box chart-box-green">
+        <div class="chart-title chart-title-green">各子产品签约客户数、付费客户数、新签客户数</div>
+        <div id="chart2c" class="chart-container"></div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="chart-row chart-row-3">
+      <div class="chart-box chart-box-green">
+        <div class="chart-title chart-title-green">公共课资源 · 试用校数量周趋势</div>
+        <div id="chart2e" class="chart-container"></div>
+      </div>
+      <div class="chart-box chart-box-green">
+        <div class="chart-title chart-title-green">中职专业课 · 试用校数量周趋势</div>
+        <div id="chart2f" class="chart-container"></div>
+      </div>
+      <div class="chart-box chart-box-green">
+        <div class="chart-title chart-title-green">公共课组卷 · 试用校数量周趋势</div>
+        <div id="chart2g" class="chart-container"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== 第三部分：周数据对比趋势 ====== -->
+<div class="section section-3">
+  <div class="section-header section-header-3">
+    <div class="section-icon">📈</div>
+    <h2>第三部分：周数据对比趋势</h2>
+    <span class="badge">近7周对比（3月30日 - 5月17日）</span>
+  </div>
+  <div class="section-body">
+
+    <div class="chart-row chart-row-2">
+      <div class="chart-box chart-box-purple">
+        <div class="chart-title chart-title-purple">B端签约客户总数周趋势（所）</div>
+        <div id="chart3a" class="chart-container chart-full"></div>
+      </div>
+      <div class="chart-box chart-box-purple">
+        <div class="chart-title chart-title-purple">B端新签约客户总数周趋势（所）</div>
+        <div id="chart3b" class="chart-container chart-full"></div>
+      </div>
+    </div>
+    <div class="chart-row chart-row-2" style="margin-top:20px;">
+      <div class="chart-box chart-box-purple">
+        <div class="chart-title chart-title-purple">B端总营收周趋势（万元）</div>
+        <div id="chart3c" class="chart-container chart-full"></div>
+      </div>
+      <div class="chart-box chart-box-purple">
+        <div class="chart-title chart-title-purple">C端总营收周趋势（万元）</div>
+        <div id="chart3d" class="chart-container chart-full"></div>
+      </div>
+    </div>
+    <div style="margin-top:20px;">
+      <div class="chart-box chart-box-purple">
+        <div class="chart-title chart-title-purple">B端+C端总营收周趋势对比（万元）</div>
+        <div id="chart3e" style="width:100%;height:320px;"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ====== 第四部分：年度数据 ====== -->
+<div class="section section-4">
+  <div class="section-header section-header-4">
+    <div class="section-icon">🏆</div>
+    <h2>第四部分：年度数据</h2>
+    <span class="badge">2026年度 &amp; 产品累计</span>
+  </div>
+  <div class="section-body">
+
+    <div class="annual-kpi-grid">
+      <div class="annual-kpi-card">
+        <div class="annual-kpi-value">198所</div>
+        <div class="annual-kpi-label">2026年B端签约客户总数</div>
+      </div>
+      <div class="annual-kpi-card">
+        <div class="annual-kpi-value">78所</div>
+        <div class="annual-kpi-label">2026年B端全产品新签约客户数</div>
+      </div>
+      <div class="annual-kpi-card">
+        <div class="annual-kpi-value">383.05万</div>
+        <div class="annual-kpi-label">2026年全产品B端签约总营收</div>
+      </div>
+      <div class="annual-kpi-card">
+        <div class="annual-kpi-value">396.68万</div>
+        <div class="annual-kpi-label">2026年全产品B端开票总营收</div>
+      </div>
+      <div class="annual-kpi-card">
+        <div class="annual-kpi-value">51.27万</div>
+        <div class="annual-kpi-label">2026年全产品C端总营收</div>
+      </div>
+      <div class="annual-kpi-card" style="background:#fff0f0;border-color:#ffcdd2;">
+        <div class="annual-kpi-value" style="color:#c62828;">434.32万</div>
+        <div class="annual-kpi-label">2026年全产品B端+C端签约总营收</div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+    <div style="font-size:14px; font-weight:700; color:#e65100; margin-bottom:14px;">📍 自产品上线至2026年5月17日 · 使用校数量统计</div>
+
+    <div class="usage-grid">
+      <div class="usage-card">
+        <div class="usage-value">1181所</div>
+        <div class="usage-label">全产品使用校数量（去重）</div>
+      </div>
+      <div class="usage-card">
+        <div class="usage-value">1156所</div>
+        <div class="usage-label">公共课资源使用校数量</div>
+      </div>
+      <div class="usage-card">
+        <div class="usage-value">536所</div>
+        <div class="usage-label">公共课组卷使用校数量</div>
+      </div>
+      <div class="usage-card">
+        <div class="usage-value">356所</div>
+        <div class="usage-label">专业课资源使用校数量</div>
+      </div>
+    </div>
+
+    <div class="chart-row chart-row-2" style="margin-top:24px;">
+      <div class="chart-box chart-box-orange">
+        <div class="chart-title chart-title-orange">2026年营收结构（B端签约 / 开票 / C端 / B+C合计）</div>
+        <div id="chart4a" class="chart-container chart-full"></div>
+      </div>
+      <div class="chart-box chart-box-orange">
+        <div class="chart-title chart-title-orange">历史使用校分布（产品维度）</div>
+        <div id="chart4b" class="chart-container chart-full"></div>
+      </div>
+    </div>
+
+    <div class="chart-row chart-row-2" style="margin-top:24px;">
+      <div class="chart-box chart-box-orange">
+        <div class="chart-title chart-title-orange">公共课新签客户 · 各省份T1-T4分布</div>
+        <div id="chart4d" class="chart-container chart-full"></div>
+      </div>
+      <div class="chart-box chart-box-orange">
+        <div class="chart-title chart-title-orange">专业课新签客户 · 各省份T1-T4分布</div>
+        <div id="chart4e" class="chart-container chart-full"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="footer">数据来源：本周数据.xlsx / 本周分产品表.xlsx / 周数据对比趋势.xlsx / 年度数据.xlsx / 新签客户数量统计.xlsx &nbsp;|&nbsp; 看板生成：2026-05-21</div>
+
+<script>
+// ===== 第二部分图表 =====
+var chart2c = echarts.init(document.getElementById('chart2c'));
+chart2c.setOption({
+  tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+  legend: { data: ['签约客户数', '付费客户数', '新签约客户数'], bottom: 0, textStyle: { fontSize: 11 } },
+  grid: { top: 20, bottom: 55, left: 50, right: 20 },
+  xAxis: { type: 'category', data: ['公共课资源', '中职专业课', '公共课组卷'], axisLabel: { fontSize: 12 } },
+  yAxis: { type: 'value', name: '所' },
+  series: [
+    { name: '签约客户数', type: 'bar', data: [10, 4, 8], itemStyle: { color: '#43a047', borderRadius: [4,4,0,0] }, label: { show: true, position: 'top', fontSize: 11, fontWeight: 'bold' } },
+    { name: '付费客户数', type: 'bar', data: [6, 4, 4], itemStyle: { color: '#66bb6a', borderRadius: [4,4,0,0] }, label: { show: true, position: 'top', fontSize: 11, fontWeight: 'bold' } },
+    { name: '新签约客户数', type: 'bar', data: [4, 1, 3], itemStyle: { color: '#a5d6a7', borderRadius: [4,4,0,0] }, label: { show: true, position: 'top', fontSize: 11, fontWeight: 'bold' } }
+  ]
+});
+
+// ===== 试用校周趋势图 =====
+var trialWeeks = ['3/30-4/5', '4/6-12', '4/13-19', '4/20-26', '4/27-5/3', '5/4-10', '5/11-17'];
+
+var trialPublic = [290, 332, 368, 340, 207, 306, 289];
+var trialPublicRate = ['-15.70%', '+14.48%', '+10.84%', '-7.61%', '-39.12%', '+47.83%', '-5.56%'];
+
+var chart2e = echarts.init(document.getElementById('chart2e'));
+chart2e.setOption({
+  tooltip: { trigger: 'axis', formatter: function(p) { return p[0].name + '<br/>试用校：' + p[0].value + '所'; } },
+  grid: { top: 30, bottom: 40, left: 45, right: 15 },
+  xAxis: { type: 'category', data: trialWeeks, axisLabel: { fontSize: 10, rotate: 20 } },
+  yAxis: { type: 'value', name: '所', nameTextStyle: { fontSize: 10 }, axisLabel: { fontSize: 10 } },
+  series: [{
+    type: 'line',
+    data: trialPublic,
+    smooth: true,
+    symbol: 'circle',
+    symbolSize: 7,
+    lineStyle: { color: '#1e88e5', width: 2.5 },
+    itemStyle: { color: '#1e88e5' },
+    areaStyle: { color: { type: 'linear', x: 0, y: 0, x2: 0, y2: 1, colorStops: [{ offset: 0, color: 'rgba(30,136,229,0.25)' }, { offset: 1, color: 'rgba(30,136,229,0.02)' }] } },
+    label: { show: true, position: 'top', fontSize: 10, fontWeight: 'bold', formatter: function(p) { return p.value + '所'; } }
+  }]
+});
+
+var trialMajor = [334, 376, 417, 387, 215, 367, 315];
+var chart2f = echarts.init(document.getElementById('chart2f'));
+chart2f.setOption({
+  tooltip: { trigger: 'axis', formatter: function(p) { return p[0].name + '<br/>试用校：' + p[0].value + '所'; } },
+  grid: { top: 30, bottom: 40, left: 45, right: 15 },
+  xAxis: { type: 'category', data: trialWeeks, axisLabel: { fontSize: 10, rotate: 20 } },
+  yAxis: { type: 'value', name: '所', nameTextStyle: { fontSize: 10 }, axisLabel: { fontSize: 10 } },
+  series: [{
+    type: 'line',
+    data: trialMajor,
+    smooth: true,
+    symbol: 'circle',
+    symbolSize: 7,
+    lineStyle: { color: '#8e24aa', width: 2.5 },
+    itemStyle: { color: '#8e24aa' },
+    areaStyle: { color: { type: 'linear', x: 0, y: 0, x2: 0, y2: 1, colorStops: [{ offset: 0, color: 'rgba(142,36,170,0.25)' }, { offset: 1, color: 'rgba(142,36,170,0.02)' }] } },
+    label: { show: true, position: 'top', fontSize: 10, fontWeight: 'bold', formatter: function(p) { return p.value + '所'; } }
+  }]
+});
+
+var trialQuiz = [312, 367, 401, 372, 221, 335, 307];
+var chart2g = echarts.init(document.getElementById('chart2g'));
+chart2g.setOption({
+  tooltip: { trigger: 'axis', formatter: function(p) { return p[0].name + '<br/>试用校：' + p[0].value + '所'; } },
+  grid: { top: 30, bottom: 40, left: 45, right: 15 },
+  xAxis: { type: 'category', data: trialWeeks, axisLabel: { fontSize: 10, rotate: 20 } },
+  yAxis: { type: 'value', name: '所', nameTextStyle: { fontSize: 10 }, axisLabel: { fontSize: 10 } },
+  series: [{
+    type: 'line',
+    data: trialQuiz,
+    smooth: true,
+    symbol: 'circle',
+    symbolSize: 7,
+    lineStyle: { color: '#f57c00', width: 2.5 },
+    itemStyle: { color: '#f57c00' },
+    areaStyle: { color: { type: 'linear', x: 0, y: 0, x2: 0, y2: 1, colorStops: [{ offset: 0, color: 'rgba(245,124,0,0.25)' }, { offset: 1, color: 'rgba(245,124,0,0.02)' }] } },
+    label: { show: true, position: 'top', fontSize: 10, fontWeight: 'bold', formatter: function(p) { return p.value + '所'; } }
+  }]
+});
+
+// ===== 第三部分图表 =====
+var weeks = ['3月30-4月5日', '4月6-12日', '4月13-19日', '4月20-26日', '4月27-5月3日', '5月4-10日', '5月11-17日'];
+
+var chart3a = echarts.init(document.getElementById('chart3a'));
+chart3a.setOption({
+  tooltip: { trigger: 'axis' },
+  grid: { top: 20, bottom: 40, left: 50, right: 20 },
+  xAxis: { type: 'category', data: weeks, axisLabel: { fontSize: 11, rotate: 15 } },
+  yAxis: { type: 'value', name: '所' },
+  series: [{
+    type: 'line',
+    data: [19, 7, 12, 13, 14, 11, 12],
+    smooth: true,
+    symbol: 'circle', symbolSize: 8,
+    itemStyle: { color: '#8e24aa' },
+    lineStyle: { width: 3, color: '#8e24aa' },
+    areaStyle: { color: { type: 'linear', x:0,y:0,x2:0,y2:1, colorStops: [{offset:0, color:'rgba(142,36,170,0.3)'},{offset:1, color:'rgba(142,36,170,0.05)'}] } },
+    label: { show: true, position: 'top', fontSize: 11, fontWeight: 'bold', formatter: '{c}所' },
+    markPoint: { data: [{ type: 'max', name: '最高' }, { type: 'min', name: '最低' }] }
+  }]
+});
+
+var chart3b = echarts.init(document.getElementById('chart3b'));
+chart3b.setOption({
+  tooltip: { trigger: 'axis' },
+  grid: { top: 20, bottom: 40, left: 50, right: 20 },
+  xAxis: { type: 'category', data: weeks, axisLabel: { fontSize: 11, rotate: 15 } },
+  yAxis: { type: 'value', name: '所' },
+  series: [{
+    type: 'line',
+    data: [7, 4, 6, 7, 5, 5, 4],
+    smooth: true,
+    symbol: 'circle', symbolSize: 8,
+    itemStyle: { color: '#5c6bc0' },
+    lineStyle: { width: 3, color: '#5c6bc0' },
+    areaStyle: { color: { type: 'linear', x:0,y:0,x2:0,y2:1, colorStops: [{offset:0, color:'rgba(92,107,192,0.3)'},{offset:1, color:'rgba(92,107,192,0.05)'}] } },
+    label: { show: true, position: 'top', fontSize: 11, fontWeight: 'bold', formatter: '{c}所' },
+    markPoint: { data: [{ type: 'max', name: '最高' }, { type: 'min', name: '最低' }] }
+  }]
+});
+
+var chart3c = echarts.init(document.getElementById('chart3c'));
+chart3c.setOption({
+  tooltip: { trigger: 'axis', formatter: function(p){ return p[0].name + '<br/>B端营收：' + p[0].value + '万元'; } },
+  grid: { top: 20, bottom: 40, left: 60, right: 20 },
+  xAxis: { type: 'category', data: weeks, axisLabel: { fontSize: 11, rotate: 15 } },
+  yAxis: { type: 'value', name: '万元' },
+  series: [{
+    type: 'bar',
+    data: [
+      { value: 32.53, itemStyle: { color: '#ab47bc' } },
+      { value: 11.95, itemStyle: { color: '#ab47bc' } },
+      { value: 15.55, itemStyle: { color: '#ab47bc' } },
+      { value: 30.35, itemStyle: { color: '#ab47bc' } },
+      { value: 18.95, itemStyle: { color: '#ab47bc' } },
+      { value: 18.29, itemStyle: { color: '#ab47bc' } },
+      { value: 22, itemStyle: { color: '#ce93d8', borderRadius: [4,4,0,0] } }
+    ],
+    barWidth: '50%',
+    label: { show: true, position: 'top', fontSize: 11, fontWeight: 'bold', formatter: '{c}万' },
+    itemStyle: { borderRadius: [4,4,0,0] }
+  }]
+});
+
+var chart3d = echarts.init(document.getElementById('chart3d'));
+chart3d.setOption({
+  tooltip: { trigger: 'axis', formatter: function(p){ return p[0].name + '<br/>C端营收：' + p[0].value + '万元'; } },
+  grid: { top: 20, bottom: 40, left: 60, right: 20 },
+  xAxis: { type: 'category', data: weeks, axisLabel: { fontSize: 11, rotate: 15 } },
+  yAxis: { type: 'value', name: '万元' },
+  series: [{
+    type: 'line',
+    data: [2.67, 3.03, 2.82, 2.48, 1.69, 1.96, 2.66],
+    smooth: true,
+    symbol: 'circle', symbolSize: 9,
+    itemStyle: { color: '#e91e63' },
+    lineStyle: { width: 3, color: '#e91e63' },
+    areaStyle: { color: { type: 'linear', x:0,y:0,x2:0,y2:1, colorStops: [{offset:0, color:'rgba(233,30,99,0.25)'},{offset:1, color:'rgba(233,30,99,0.03)'}] } },
+    label: { show: true, position: 'top', fontSize: 11, fontWeight: 'bold', formatter: '{c}万' },
+    markPoint: { data: [{ type: 'max', name: '最高' }, { type: 'min', name: '最低' }] }
+  }]
+});
+
+var chart3e = echarts.init(document.getElementById('chart3e'));
+var bData = [32.53, 11.95, 15.55, 30.35, 18.95, 18.29, 22];
+var cData = [2.67, 3.03, 2.82, 2.48, 1.69, 1.96, 2.66];
+var totalData = bData.map(function(v,i){ return parseFloat((v+cData[i]).toFixed(2)); });
+chart3e.setOption({
+  tooltip: { trigger: 'axis' },
+  legend: { data: ['B端营收', 'C端营收', 'B+C合计'], bottom: 0, textStyle: { fontSize: 12 } },
+  grid: { top: 30, bottom: 60, left: 65, right: 20 },
+  xAxis: { type: 'category', data: weeks, axisLabel: { fontSize: 11, rotate: 10 } },
+  yAxis: { type: 'value', name: '万元' },
+  series: [
+    { name: 'B端营收', type: 'bar', stack: 'total', data: bData, itemStyle: { color: '#5c6bc0' }, barWidth: '40%' },
+    { name: 'C端营收', type: 'bar', stack: 'total', data: cData, itemStyle: { color: '#26a69a' }, label: { show: true, position: 'top', fontSize: 11, fontWeight: 'bold', formatter: function(p){ return totalData[p.dataIndex] + '万'; } } },
+    { name: 'B+C合计', type: 'line', data: totalData, smooth: true, symbol: 'circle', symbolSize: 8, itemStyle: { color: '#e65100' }, lineStyle: { width: 2.5, color: '#e65100', type: 'dashed' }, z: 10 }
+  ]
+});
+
+// ===== 第四部分图表 =====
+var chart4a = echarts.init(document.getElementById('chart4a'));
+chart4a.setOption({
+  tooltip: {
+    trigger: 'axis',
+    axisPointer: { type: 'shadow' },
+    formatter: function(p) { return p[0].name + '<br/>' + p[0].value + ' 万元'; }
+  },
+  grid: { top: 16, bottom: 20, left: 120, right: 90 },
+  xAxis: {
+    type: 'value',
+    name: '万元',
+    nameTextStyle: { fontSize: 12 },
+    axisLabel: { fontSize: 11 },
+    splitLine: { lineStyle: { type: 'dashed', color: '#f0e6d3' } }
+  },
+  yAxis: {
+    type: 'category',
+    data: ['B端签约营收', 'B端开票营收', 'C端营收', 'B端+C端营收'],
+    axisLabel: { fontSize: 13, fontWeight: '600', color: '#5d4037' }
+  },
+  series: [{
+    type: 'bar',
+    barWidth: '44%',
+    data: [
+      { value: 383.05, itemStyle: { color: '#f57c00', borderRadius: [0,6,6,0] } },
+      { value: 396.68, itemStyle: { color: '#ffb300', borderRadius: [0,6,6,0] } },
+      { value: 51.27,  itemStyle: { color: '#66bb6a', borderRadius: [0,6,6,0] } },
+      { value: 434.32, itemStyle: { color: '#e53935', borderRadius: [0,6,6,0] } }
+    ],
+    label: {
+      show: true,
+      position: 'right',
+      fontSize: 13,
+      fontWeight: 'bold',
+      color: '#4e342e',
+      formatter: function(p) { return p.value + ' 万元'; }
+    }
+  }]
+});
+
+var chart4b = echarts.init(document.getElementById('chart4b'));
+chart4b.setOption({
+  tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+  grid: { top: 20, bottom: 40, left: 70, right: 20 },
+  xAxis: { type: 'value', name: '所' },
+  yAxis: { type: 'category', data: ['专业课资源', '公共课组卷', '公共课资源', '全产品'], axisLabel: { fontSize: 12 } },
+  series: [{
+    type: 'bar',
+    data: [
+      { value: 356, itemStyle: { color: '#1e88e5', borderRadius: [0,6,6,0] } },
+      { value: 536, itemStyle: { color: '#fb8c00', borderRadius: [0,6,6,0] } },
+      { value: 1156, itemStyle: { color: '#43a047', borderRadius: [0,6,6,0] } },
+      { value: 1181, itemStyle: { color: '#e53935', borderRadius: [0,6,6,0] } }
+    ],
+    barWidth: '50%',
+    label: { show: true, position: 'right', fontSize: 12, fontWeight: 'bold', formatter: '{c}所' }
+  }]
+});
+
+// ===== 公共课新签客户 T1-T4 堆叠柱状图 =====
+var pubProv = ['山东','湖南','四川','江西','浙江','河北','安徽','江苏','广西','福建','河南','新疆','吉林','广东','湖北','山西','黑龙江','云南','陕西','贵州','上海','青海'];
+var pubT1 = [8,7,7,6,6,5,0,4,0,3,0,0,0,2,0,0,0,0,0,0,0,0];
+var pubT2 = [0,0,0,0,0,0,4,0,4,0,3,3,0,0,2,2,2,1,1,0,0,0];
+var pubT3 = [0,0,0,0,0,0,0,0,0,0,0,0,3,0,0,0,0,0,0,1,1,0];
+var pubT4 = [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1];
+
+var chart4d = echarts.init(document.getElementById('chart4d'));
+chart4d.setOption({
+  tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+  legend: { data: ['T1','T2','T3','T4'], bottom: 0, textStyle: { fontSize: 11 } },
+  grid: { top: 15, bottom: 50, left: 45, right: 15 },
+  xAxis: { type: 'category', data: pubProv, axisLabel: { fontSize: 9, rotate: 55, interval: 0 } },
+  yAxis: { type: 'value', name: '所', nameTextStyle: { fontSize: 10 }, axisLabel: { fontSize: 10 } },
+  series: [
+    { name: 'T1', type: 'bar', stack: 'total', data: pubT1, itemStyle: { color: '#c62828', borderRadius: [0,0,0,0] }, label: { show: true, position: 'inside', fontSize: 9, fontWeight: 'bold', color: '#fff', formatter: function(p){ return p.value > 0 ? p.value : ''; } } },
+    { name: 'T2', type: 'bar', stack: 'total', data: pubT2, itemStyle: { color: '#ef6c00' }, label: { show: true, position: 'inside', fontSize: 9, fontWeight: 'bold', color: '#fff', formatter: function(p){ return p.value > 0 ? p.value : ''; } } },
+    { name: 'T3', type: 'bar', stack: 'total', data: pubT3, itemStyle: { color: '#f9a825' }, label: { show: true, position: 'inside', fontSize: 9, fontWeight: 'bold', color: '#fff', formatter: function(p){ return p.value > 0 ? p.value : ''; } } },
+    { name: 'T4', type: 'bar', stack: 'total', data: pubT4, itemStyle: { color: '#90a4ae', borderRadius: [4,4,0,0] }, label: { show: true, position: 'top', fontSize: 9, fontWeight: 'bold', formatter: function(p){ return p.value > 0 ? p.value : ''; } } }
+  ]
+});
+
+// ===== 专业课新签客户 T1-T4 堆叠柱状图 =====
+var majProv = ['湖南','山东','四川','河北','江苏','浙江','福建','广西','吉林','新疆','云南','安徽','江西','河南','湖北','山西','黑龙江'];
+var majT1 = [4,4,3,3,2,2,0,0,0,0,0,0,0,0,0,0,0];
+var majT2 = [0,0,0,0,0,0,2,2,0,0,1,1,1,0,0,0,0];
+var majT3 = [0,0,0,0,0,0,0,0,2,0,0,0,0,1,1,0,0];
+var majT4 = [0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,1,1];
+
+var chart4e = echarts.init(document.getElementById('chart4e'));
+chart4e.setOption({
+  tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+  legend: { data: ['T1','T2','T3','T4'], bottom: 0, textStyle: { fontSize: 11 } },
+  grid: { top: 15, bottom: 50, left: 45, right: 15 },
+  xAxis: { type: 'category', data: majProv, axisLabel: { fontSize: 10, rotate: 45, interval: 0 } },
+  yAxis: { type: 'value', name: '所', nameTextStyle: { fontSize: 10 }, axisLabel: { fontSize: 10 } },
+  series: [
+    { name: 'T1', type: 'bar', stack: 'total', data: majT1, itemStyle: { color: '#c62828', borderRadius: [0,0,0,0] }, label: { show: true, position: 'inside', fontSize: 9, fontWeight: 'bold', color: '#fff', formatter: function(p){ return p.value > 0 ? p.value : ''; } } },
+    { name: 'T2', type: 'bar', stack: 'total', data: majT2, itemStyle: { color: '#ef6c00' }, label: { show: true, position: 'inside', fontSize: 9, fontWeight: 'bold', color: '#fff', formatter: function(p){ return p.value > 0 ? p.value : ''; } } },
+    { name: 'T3', type: 'bar', stack: 'total', data: majT3, itemStyle: { color: '#f9a825' }, label: { show: true, position: 'inside', fontSize: 9, fontWeight: 'bold', color: '#fff', formatter: function(p){ return p.value > 0 ? p.value : ''; } } },
+    { name: 'T4', type: 'bar', stack: 'total', data: majT4, itemStyle: { color: '#90a4ae', borderRadius: [4,4,0,0] }, label: { show: true, position: 'top', fontSize: 9, fontWeight: 'bold', formatter: function(p){ return p.value > 0 ? p.value : ''; } } }
+  ]
+});
+
+// 窗口缩放
+window.addEventListener('resize', function() {
+  [chart2c, chart2e, chart2f, chart2g,
+   chart3a, chart3b, chart3c, chart3d, chart3e,
+   chart4a, chart4b, chart4d, chart4e].forEach(function(c) { c.resize(); });
+});
+</script>
+</body>
+</html>
